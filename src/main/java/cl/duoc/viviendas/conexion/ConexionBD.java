@@ -17,7 +17,6 @@ public class ConexionBD {
 
     private ConexionBD() {
     }
-
     /**
      * @return una conexión abierta a Oracle. Quien la utiliza debe cerrarla.
      * @throws SQLException si no es posible conectarse.
