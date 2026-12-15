@@ -1,0 +1,77 @@
+VIVIENDAS - PROYECTO EP3 (ORACLE)
+=================================
+
+Proyecto Maven con Java 21, JavaFX y acceso JDBC a Oracle.
+
+ESTRUCTURA
+----------
+cl.duoc.viviendas
+  Launcher, App              Inicio de la aplicación (no modificar).
+  model/                     Vivienda, Departamento, Casa, ConEstacionamiento (no modificar).
+  dao/                       ViviendaDAO y PersistenciaException (no modificar);
+                             ViviendaDAOImpl implementa las cuatro operaciones.
+  conexion/ConexionBD        Configuración centralizada de Oracle.
+  controller/MainController Asigna ViviendaDAOImpl en el punto EP3 indicado.
+resources/.../main-view.fxml Ventana original (no modificar).
+pom.xml                      Dependencias Maven, incluido Oracle JDBC.
+scripts/viviendas_oracle.sql Script entregado para Oracle (no modificar).
+
+CONFIGURACIÓN ORACLE
+--------------------
+La conexión se preparó según los datos mostrados en Oracle SQL Developer:
+  Host: localhost
+  Puerto: 1521
+  Servicio: XEPDB1
+  Usuario: SYSTEM
+
+Antes de ejecutar, abre:
+  src/main/java/cl/duoc/viviendas/conexion/ConexionBD.java
+
+y reemplaza TU_CONTRASENA_ORACLE por la contraseña del usuario SYSTEM.
+No compartas ni publiques esa contraseña.
+
+PREPARAR LA BASE DE DATOS
+-------------------------
+1. Abre Oracle SQL Developer y conéctate con la conexión configurada.
+2. Abre scripts/viviendas_oracle.sql.
+3. Ejecuta el script completo con F5 (Run Script).
+4. El script crea las tablas TIPO_VIVIENDA y VIVIENDA en el esquema SYSTEM.
+   IMPORTANTE: si ya existen, el script las elimina y las vuelve a crear.
+   No lo ejecutes si necesitas conservar datos anteriores.
+
+EJECUTAR LA APLICACIÓN
+----------------------
+Desde la carpeta raíz del proyecto, ejecuta:
+  mvn clean javafx:run
+
+La primera ejecución requiere conexión a Internet para que Maven descargue
+JavaFX y el controlador Oracle JDBC. Después, la aplicación puede iniciarse
+con las dependencias ya descargadas.
+
+PRUEBAS DE LA EVALUACIÓN
+------------------------
+1. Registra cuatro viviendas desde la interfaz:
+   Departamento PROP-D01: 65 m2, 3 habitaciones, piso 8, gasto común NO al día,
+   estacionamiento SÍ. Costo esperado: $207.000.
+   Departamento PROP-D02: 48 m2, 2 habitaciones, piso 3, gasto común al día,
+   estacionamiento NO. Costo esperado: $180.000.
+   Casa PROP-C01: 120 m2, 4 habitaciones, patio SÍ. Costo esperado: $275.000.
+   Casa PROP-C02: 90 m2, 3 habitaciones, patio NO. Costo esperado: $250.000.
+2. Edita PROP-D01 y marca gasto común al día. El costo debe quedar en $180.000.
+3. Cierra y vuelve a abrir la aplicación: los registros deben mantenerse.
+4. Elimina PROP-C02, reinicia y comprueba que ya no aparezca.
+5. En SQL Developer, consulta los registros de la tabla VIVIENDA.
+
+IMPLEMENTACIÓN JDBC
+-------------------
+ViviendaDAOImpl implementa obtenerTodos, insertar, actualizar y eliminar.
+Las sentencias SQL usan PreparedStatement y parámetros ?. Los valores
+booleanos del modelo se convierten a 1/0 porque el script Oracle los define
+como NUMBER(1). La inserción recupera el ID generado por la columna identity.
+Cada operación cierra Connection, PreparedStatement y ResultSet mediante
+try-with-resources. Los errores se informan mediante PersistenciaException.
+
+RESTRICCIONES RESPETADAS
+------------------------
+No se modificaron las clases del modelo, ViviendaDAO, PersistenciaException,
+Launcher, App, main-view.fxml ni el script SQL entregado.
